@@ -1,6 +1,10 @@
 package com.example.freshflow.features.home.presentation
 
+import com.example.freshflow.features.product.data.Product
+
 data class HomeUiState(
-    val userAddress: String = "122, Green Valley Estate",
-    val deliveryTime: String = "Delivery in 10 mins"
+    val deliveryTime: String = "10 mins",
+    val userAddress: String = "Pune",
+    val products: List<Product> = emptyList(),
+    val isLoading: Boolean = true
 )

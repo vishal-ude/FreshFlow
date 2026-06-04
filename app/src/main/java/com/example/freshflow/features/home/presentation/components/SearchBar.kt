@@ -11,25 +11,62 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun SearchBar() {
-    OutlinedTextField(
-        value = "",
-        onValueChange = {},
+fun SearchBar(
+    onSearchClick: () -> Unit
+) {
+
+    OutlinedCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
-        placeholder = {
-            Text("Search fresh groceries...")
-        },
-        leadingIcon = {
-            Icon(Icons.Default.Search, null)
-        },
-        trailingIcon = {
+
+        onClick = onSearchClick
+    ) {
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = 16.dp,
+                    vertical = 14.dp
+                ),
+
+            horizontalArrangement =
+                Arrangement.SpaceBetween
+        ) {
+
             Row {
-                Icon(Icons.Default.Mic, null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Icon(Icons.Default.QrCodeScanner, null)
+
+                Icon(
+                    Icons.Default.Search,
+                    contentDescription = null
+                )
+
+                Spacer(
+                    modifier = Modifier.width(10.dp)
+                )
+
+                Text(
+                    "Search fresh groceries..."
+                )
+            }
+
+            Row {
+
+                Icon(
+                    Icons.Default.Mic,
+                    contentDescription = null
+                )
+
+                Spacer(
+                    modifier = Modifier.width(8.dp)
+                )
+
+                Icon(
+                    Icons.Default.QrCodeScanner,
+                    contentDescription = null
+                )
             }
         }
-    )
+    }
 }

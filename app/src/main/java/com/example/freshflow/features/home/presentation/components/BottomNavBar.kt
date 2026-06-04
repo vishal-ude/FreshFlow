@@ -8,43 +8,112 @@ import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import com.example.freshflow.core.navigation.Routes
 
 @Composable
-fun BottomNavBar() {
-    NavigationBar {
+fun BottomNavBar(
+    navController: NavController,
+    currentRoute: String
+) {
+
+    fun navigateTo(route: String) {
+        if (currentRoute != route) {
+            navController.navigate(route) {
+                popUpTo(navController.graph.startDestinationId) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
+
+    NavigationBar(
+        containerColor = MaterialTheme.colorScheme.surface,
+        tonalElevation = 8.dp
+    ) {
+
         NavigationBarItem(
-            selected = true,
-            onClick = {},
-            icon = { Icon(Icons.Default.Home, null) },
-            label = { Text("Home") }
+            selected = currentRoute == Routes.HOME,
+            onClick = {
+                navigateTo(Routes.HOME)
+            },
+            colors = NavigationBarItemDefaults.colors(
+                indicatorColor = MaterialTheme.colorScheme.primaryContainer
+            ),
+            icon = {
+                Icon(Icons.Default.Home, null)
+            },
+            label = {
+                Text("Home")
+            }
         )
 
         NavigationBarItem(
-            selected = false,
-            onClick = {},
-            icon = { Icon(Icons.Default.Category, null) },
-            label = { Text("Categories") }
+            selected = currentRoute == Routes.CATEGORIES,
+            onClick = {
+                navigateTo(Routes.CATEGORIES)
+            },
+            colors = NavigationBarItemDefaults.colors(
+                indicatorColor = MaterialTheme.colorScheme.primaryContainer
+            ),
+            icon = {
+                Icon(Icons.Default.Category, null)
+            },
+            label = {
+                Text("Categories")
+            }
         )
 
         NavigationBarItem(
-            selected = false,
-            onClick = {},
-            icon = { Icon(Icons.Default.ShoppingCart, null) },
-            label = { Text("Cart") }
+            selected = currentRoute == Routes.CART,
+            onClick = {
+                navigateTo(Routes.CART)
+            },
+            colors = NavigationBarItemDefaults.colors(
+                indicatorColor = MaterialTheme.colorScheme.primaryContainer
+            ),
+            icon = {
+                Icon(Icons.Default.ShoppingCart, null)
+            },
+            label = {
+                Text("Cart")
+            }
         )
 
         NavigationBarItem(
-            selected = false,
-            onClick = {},
-            icon = { Icon(Icons.Default.ReceiptLong, null) },
-            label = { Text("Orders") }
+            selected = currentRoute == Routes.ORDERS,
+            onClick = {
+                navigateTo(Routes.ORDERS)
+            },
+            colors = NavigationBarItemDefaults.colors(
+                indicatorColor = MaterialTheme.colorScheme.primaryContainer
+            ),
+            icon = {
+                Icon(Icons.Default.ReceiptLong, null)
+            },
+            label = {
+                Text("Orders")
+            }
         )
 
         NavigationBarItem(
-            selected = false,
-            onClick = {},
-            icon = { Icon(Icons.Default.Person, null) },
-            label = { Text("Profile") }
+            selected = currentRoute == Routes.PROFILE,
+            onClick = {
+                navigateTo(Routes.PROFILE)
+            },
+            colors = NavigationBarItemDefaults.colors(
+                indicatorColor = MaterialTheme.colorScheme.primaryContainer
+            ),
+            icon = {
+                Icon(Icons.Default.Person, null)
+            },
+            label = {
+                Text("Profile")
+            }
         )
     }
 }

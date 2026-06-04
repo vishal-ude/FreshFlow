@@ -3,20 +3,21 @@ package com.example.freshflow.features.home.presentation.components
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.freshflow.features.product.data.Product
 
 @Composable
-fun DealSection() {
+fun DealSection(
+    products: List<Product>,
+    onProductClick: (Product) -> Unit,
+    onFavoriteClick: (Product) -> Unit
 
-    val deals = listOf(
-        ProductItem("Avocado", "2 units", "₹120"),
-        ProductItem("Blueberries", "125g", "₹180"),
-        ProductItem("Greek Yogurt", "500g", "₹220")
-    )
-
+) {
     Column {
         Row(
             modifier = Modifier
@@ -24,8 +25,16 @@ fun DealSection() {
                 .padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("Best Deals")
-            Text("See all")
+            Text(
+                text = "Best Deals",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+
+            Text(
+                text = "See all",
+                color = MaterialTheme.colorScheme.primary
+            )
         }
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -34,11 +43,17 @@ fun DealSection() {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(horizontal = 16.dp)
         ) {
-            items(deals) {
+            items(products) { product ->
                 Box(
                     modifier = Modifier.width(180.dp)
                 ) {
-                    ProductCard(it)
+                    ProductCard(
+                        product = product,
+                        onProductClick = onProductClick,
+                        onFavoriteClick = {
+                            onFavoriteClick(product)
+                        }
+                    )
                 }
             }
         }

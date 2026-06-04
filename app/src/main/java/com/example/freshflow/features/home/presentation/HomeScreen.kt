@@ -1,27 +1,71 @@
 package com.example.freshflow.features.home.presentation
 
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow // ठेवलं आहे (वापरायचं असेल तर)
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.example.freshflow.features.home.presentation.components.PremiumHomeHeader
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import com.example.freshflow.features.wishlist.presentation.components.WishlistRepository
+import com.example.freshflow.core.components.ShimmerBanner // ठेवलं आहे
+import com.example.freshflow.core.components.ShimmerProductCard
+import com.example.freshflow.core.navigation.Routes
 import com.example.freshflow.features.home.presentation.components.*
+import com.example.freshflow.features.product.data.FakeProducts // बॅकअप किंवा कॅटेगरी लिस्टसाठी ठेवलं आहे
+import com.example.freshflow.features.product.data.Product
 
 @Composable
 fun HomeScreen(
+    navController: NavController,
     viewModel: HomeViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
+
+    var selectedCategory by remember {
+        mutableStateOf<String?>(null)
+    }
+
+    var backPressedTime by remember {
+        mutableLongStateOf(0L)
+    }
+
+
+    BackHandler {
+        if (System.currentTimeMillis() - backPressedTime < 2000) {
+            (context as? android.app.Activity)?.finish()
+        } else {
+            backPressedTime = System.currentTimeMillis()
+
+            Toast.makeText(
+                context,
+                "Press back again to exit",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
 
     Scaffold(
         bottomBar = {
-            BottomNavBar()
+            BottomNavBar(
+                navController = navController,
+                currentRoute = Routes.HOME
+            )
         },
         floatingActionButton = {
-            FloatingAiButton()
+            FloatingAiButton(
+                onClick = {
+                    navController.navigate(Routes.AI_ASSISTANT)
+                }
+            )
         }
     ) { padding ->
 
@@ -31,28 +75,163 @@ fun HomeScreen(
                 .verticalScroll(rememberScrollState())
                 .fillMaxSize()
         ) {
-            TopHeader(
-                deliveryTime = state.deliveryTime,
-                address = state.userAddress
+
+            PremiumHomeHeader(
+
+                onCategorySelected = {
+                    selectedCategory = it
+                },
+
+                onWishlistClick = {
+                    navController.navigate(
+                        Routes.WISHLIST
+                    )
+                }
             )
 
-            SearchBar()
 
-            Spacer(modifier = Modifier.height(12.dp))
+            SearchBar(
+                onSearchClick = {
+                    navController.navigate(
+                        Routes.SEARCH
+                    )
+                }
+            )
 
-            HeroBanner()
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            DealSection()
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            RecommendedSection()
-
-            CategorySection()
 
             Spacer(modifier = Modifier.height(20.dp))
+
+            if (state.isLoading) {
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // वरचा पहिला Shimmer Row (स्क्रीनच्या बाहेर जाऊ नये म्हणून weight दिले आहे)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()
+                ) {
+                    Box(modifier = Modifier.weight(1f)) { ShimmerProductCard() }
+                    Box(modifier = Modifier.weight(1f)) { ShimmerProductCard() }
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // बाकीचे Shimmer Rows
+                Column(
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                ) {
+                    repeat(4) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            // Weight(1f) मुळे दोन्ही कार्ड्स स्क्रीनवर अर्धे-अर्धे व्यवस्थित सेट होतील
+                            Box(modifier = Modifier.weight(1f)) { ShimmerProductCard() }
+                            Box(modifier = Modifier.weight(1f)) { ShimmerProductCard() }
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
+                }
+
+            } else {
+
+                if (selectedCategory == null) {
+
+                    DealSection(
+                        products = state.products.take(5),
+                        onProductClick = { product ->
+                            navController.currentBackStackEntry
+                                ?.savedStateHandle
+                                ?.set("product", product)
+
+                            navController.navigate(
+                                Routes.PRODUCT_DETAIL
+                            )
+                        },
+                        onFavoriteClick = { product ->
+                            viewModel.toggleFavorite(product.id)
+                        }
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    RecommendedSection(
+                        products = state.products.take(5),
+                        onProductClick = { product ->
+                            navController.currentBackStackEntry
+                                ?.savedStateHandle
+                                ?.set("product", product)
+
+                            navController.navigate(
+                                Routes.PRODUCT_DETAIL
+                            )
+                        },
+                        onFavoriteClick = { product ->
+                            viewModel.toggleFavorite(product.id)
+                        }
+                    )
+
+                    FakeProducts.getCategories()
+                        .forEach { category ->
+
+                            CategoryProductsSection(
+                                title = category,
+
+                                products = state.products.filter {
+                                    it.category.equals(
+                                        category,
+                                        ignoreCase = true
+                                    )
+                                },
+
+                                onProductClick = { product ->
+
+                                    navController.currentBackStackEntry
+                                        ?.savedStateHandle
+                                        ?.set(
+                                            "product",
+                                            product
+                                        )
+
+                                    navController.navigate(
+                                        Routes.PRODUCT_DETAIL
+                                    )
+                                }
+                            )
+                        }
+
+                } else {
+
+                    CategoryProductsSection(
+
+                        title = selectedCategory!!,
+
+                        products = state.products.filter {
+
+                            it.category.equals(
+                                selectedCategory,
+                                ignoreCase = true
+                            )
+                        },
+
+                        onProductClick = { product ->
+
+                            navController.currentBackStackEntry
+                                ?.savedStateHandle
+                                ?.set(
+                                    "product",
+                                    product
+                                )
+
+                            navController.navigate(
+                                Routes.PRODUCT_DETAIL
+                            )
+                        }
+                    )
+                }
+
+            }
         }
     }
 }

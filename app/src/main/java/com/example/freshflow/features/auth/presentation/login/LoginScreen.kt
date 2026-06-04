@@ -4,17 +4,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
-import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
@@ -53,13 +54,12 @@ fun LoginScreen(
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            Color(0xFFF9F9FF),
-                            Color(0xFFEFFFF6)
+                            MaterialTheme.colorScheme.background,
+                            MaterialTheme.colorScheme.surfaceVariant
                         )
                     )
                 )
         ) {
-
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -73,7 +73,7 @@ fun LoginScreen(
                     modifier = Modifier
                         .size(80.dp)
                         .background(
-                            Color.White,
+                            MaterialTheme.colorScheme.surface,
                             CircleShape
                         ),
                     contentAlignment = Alignment.Center
@@ -81,7 +81,7 @@ fun LoginScreen(
                     Icon(
                         imageVector = Icons.Default.ShoppingBag,
                         contentDescription = null,
-                        tint = Color(0xFF12B76A),
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(40.dp)
                     )
                 }
@@ -92,12 +92,12 @@ fun LoginScreen(
                     text = "FreshFlow",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF006D3C)
+                    color = MaterialTheme.colorScheme.primary
                 )
 
                 Text(
                     text = "Premium delivery at your doorstep",
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(40.dp))
@@ -105,11 +105,10 @@ fun LoginScreen(
                 Card(
                     shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = Color.White
+                        containerColor = MaterialTheme.colorScheme.surface
                     ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-
                     Column(
                         modifier = Modifier.padding(20.dp)
                     ) {
@@ -117,20 +116,26 @@ fun LoginScreen(
                         Text(
                             text = "Welcome back",
                             style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
 
                         Spacer(modifier = Modifier.height(20.dp))
 
                         Text(
-                            text = "Mobile Number"
+                            text = "Mobile Number",
+                            color = MaterialTheme.colorScheme.onSurface
                         )
 
                         Spacer(modifier = Modifier.height(8.dp))
 
                         OutlinedTextField(
                             value = state.phoneNumber,
-                            onValueChange = viewModel::onPhoneChanged,
+                            onValueChange = {
+                                if (it.length <= 10 && it.all { char -> char.isDigit() }) {
+                                    viewModel.onPhoneChanged(it)
+                                }
+                            },
                             modifier = Modifier.fillMaxWidth(),
                             leadingIcon = {
                                 Text("+91")
@@ -138,7 +143,10 @@ fun LoginScreen(
                             placeholder = {
                                 Text("Enter mobile number")
                             },
-                            singleLine = true
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Number
+                            )
                         )
 
                         Spacer(modifier = Modifier.height(20.dp))
@@ -155,7 +163,7 @@ fun LoginScreen(
                         ) {
                             if (state.isLoading) {
                                 CircularProgressIndicator(
-                                    color = Color.White,
+                                    color = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier.size(22.dp)
                                 )
                             } else {
@@ -176,7 +184,7 @@ fun LoginScreen(
 
                         Text(
                             text = "We'll send a 6-digit code via SMS",
-                            color = Color.Gray,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -184,7 +192,7 @@ fun LoginScreen(
 
                 Spacer(modifier = Modifier.height(30.dp))
 
-                Divider()
+                HorizontalDivider()
 
                 Spacer(modifier = Modifier.height(20.dp))
 

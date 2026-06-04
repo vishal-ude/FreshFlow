@@ -5,8 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocalMall
 import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.LocalMall
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -57,7 +56,7 @@ fun SplashScreen(
         }
     }
 
-    val infiniteTransition = rememberInfiniteTransition()
+    val infiniteTransition = rememberInfiniteTransition(label = "")
 
     val floatAnim by infiniteTransition.animateFloat(
         initialValue = -10f,
@@ -65,12 +64,14 @@ fun SplashScreen(
         animationSpec = infiniteRepeatable(
             animation = tween(3000),
             repeatMode = RepeatMode.Reverse
-        )
+        ),
+        label = ""
     )
 
     val scaleAnim by animateFloatAsState(
         targetValue = 1f,
-        animationSpec = tween(1200)
+        animationSpec = tween(1200),
+        label = ""
     )
 
     Box(
@@ -79,9 +80,9 @@ fun SplashScreen(
             .background(
                 Brush.linearGradient(
                     colors = listOf(
-                        Color(0xFFF9F9FF),
-                        Color(0xFFE8FFF2),
-                        Color(0xFFFFF2E5)
+                        MaterialTheme.colorScheme.background,
+                        MaterialTheme.colorScheme.surface,
+                        MaterialTheme.colorScheme.surfaceVariant
                     )
                 )
             )
@@ -91,7 +92,7 @@ fun SplashScreen(
                 .size(250.dp)
                 .offset((-60).dp, (-40).dp)
                 .blur(120.dp)
-                .background(Color(0xFF12B76A))
+                .background(MaterialTheme.colorScheme.primary)
         )
 
         Box(
@@ -100,7 +101,7 @@ fun SplashScreen(
                 .align(Alignment.BottomEnd)
                 .offset(60.dp, 60.dp)
                 .blur(120.dp)
-                .background(Color(0xFFFFDDB1))
+                .background(MaterialTheme.colorScheme.secondaryContainer)
         )
 
         Column(
@@ -109,9 +110,9 @@ fun SplashScreen(
         ) {
 
             LinearProgressIndicator(
-                progress = state.progress,
+                progress = { state.progress },
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFF12B76A)
+                color = MaterialTheme.colorScheme.primary
             )
 
             Spacer(modifier = Modifier.weight(1f))
@@ -124,7 +125,10 @@ fun SplashScreen(
                         .size(140.dp)
                         .offset(y = floatAnim.dp)
                         .scale(scaleAnim),
-                    shape = RoundedCornerShape(32.dp)
+                    shape = RoundedCornerShape(32.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    )
                 ) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -133,7 +137,7 @@ fun SplashScreen(
                         Icon(
                             imageVector = Icons.Default.LocalMall,
                             contentDescription = null,
-                            tint = Color(0xFF12B76A),
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(70.dp)
                         )
                     }
@@ -144,7 +148,7 @@ fun SplashScreen(
                         .size(45.dp)
                         .offset(x = 45.dp, y = 45.dp)
                         .background(
-                            Color(0xFFFF9412),
+                            MaterialTheme.colorScheme.secondary,
                             shape = RoundedCornerShape(50)
                         ),
                     contentAlignment = Alignment.Center
@@ -152,7 +156,7 @@ fun SplashScreen(
                     Icon(
                         imageVector = Icons.Default.Bolt,
                         contentDescription = null,
-                        tint = Color.White
+                        tint = MaterialTheme.colorScheme.onSecondary
                     )
                 }
             }
@@ -163,7 +167,7 @@ fun SplashScreen(
                 text = "FreshFlow",
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF006D3C)
+                color = MaterialTheme.colorScheme.primary
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -171,13 +175,13 @@ fun SplashScreen(
             Text(
                 text = "FAST DELIVERY",
                 style = MaterialTheme.typography.labelMedium,
-                color = Color.Gray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.weight(1f))
 
             CircularProgressIndicator(
-                color = Color(0xFF12B76A)
+                color = MaterialTheme.colorScheme.primary
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -185,7 +189,7 @@ fun SplashScreen(
             Text(
                 text = state.loadingText,
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.Gray
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(40.dp))
