@@ -12,22 +12,29 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Help
 import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.freshflow.core.components.AppCard
 import com.example.freshflow.core.navigation.Routes
+import com.example.freshflow.features.orders.presentation.OrderRepository
+import androidx.compose.runtime.getValue
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OrderSuccessScreen(
     navController: NavController
+
 ) {
+
+    val order by
+    OrderRepository.lastOrder.collectAsState()
+
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -207,10 +214,7 @@ fun OrderSuccessScreen(
 
                         Spacer(modifier = Modifier.height(6.dp))
 
-                        Text(
-                            "#FF-9281",
-                            style = MaterialTheme.typography.titleMedium
-                        )
+                        Text(order.orderId)
                     }
                 }
 
@@ -239,7 +243,9 @@ fun OrderSuccessScreen(
 
                             Spacer(modifier = Modifier.width(4.dp))
 
-                            Text("Home")
+                            Text(
+                                order.address
+                            )
                         }
                     }
                 }
@@ -253,6 +259,7 @@ fun OrderSuccessScreen(
                 Column(
                     modifier = Modifier.padding(16.dp)
                 ) {
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -263,16 +270,21 @@ fun OrderSuccessScreen(
                         )
 
                         Text(
-                            "3 Items",
+                            "${order.items.size} Items",
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    SuccessItem("Organic Avocados", "2 units", "₹199")
-                    SuccessItem("Whole Farm Milk", "1L", "₹80")
-                    SuccessItem("Fresh Strawberries", "250g", "₹220")
+                    order.items.forEach { item ->
+
+                        SuccessItem(
+                            name = item.product.title,
+                            qty = "${item.quantity} x ${item.product.unit}",
+                            price = "₹${item.product.price * item.quantity}"
+                        )
+                    }
 
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 16.dp)
@@ -282,10 +294,13 @@ fun OrderSuccessScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Total Bill")
+                        Text(
+                            "Total Bill",
+                            style = MaterialTheme.typography.titleMedium
+                        )
 
                         Text(
-                            "₹499",
+                            "₹${order.totalAmount}",
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -310,6 +325,7 @@ fun SuccessItem(
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+
         Box(
             modifier = Modifier
                 .size(54.dp)
@@ -319,7 +335,10 @@ fun SuccessItem(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Default.ShoppingBag, null)
+            Icon(
+                Icons.Default.ShoppingBag,
+                null
+            )
         }
 
         Spacer(modifier = Modifier.width(12.dp))
@@ -328,6 +347,7 @@ fun SuccessItem(
             modifier = Modifier.weight(1f)
         ) {
             Text(name)
+
             Text(
                 qty,
                 color = MaterialTheme.colorScheme.onSurfaceVariant

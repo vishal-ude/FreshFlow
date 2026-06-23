@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import androidx.lifecycle.viewModelScope
+import com.example.freshflow.features.wishlist.presentation.components.WishlistRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -59,23 +60,37 @@ class CategoriesViewModel : ViewModel() {
     }
 
     fun toggleFavorite(productId: Int) {
-        val updatedCategories = _uiState.value.categories.map { category ->
-            category.copy(
-                subCategories = category.subCategories.map { product ->
-                    if (product.id == productId) {
-                        product.copy(
-                            isFavorite = !product.isFavorite
-                        )
-                    } else {
-                        product
-                    }
-                }
-            )
-        }
 
-        _uiState.value = _uiState.value.copy(
-            categories = updatedCategories
-        )
+        val updatedCategories =
+            _uiState.value.categories.map { category ->
+
+                category.copy(
+                    subCategories =
+                        category.subCategories.map { product ->
+
+                            if (product.id == productId) {
+
+                                val updated =
+                                    product.copy(
+                                        isFavorite =
+                                            !product.isFavorite
+                                    )
+
+                                WishlistRepository.toggle(updated)
+
+                                updated
+
+                            } else {
+                                product
+                            }
+                        }
+                )
+            }
+
+        _uiState.value =
+            _uiState.value.copy(
+                categories = updatedCategories
+            )
     }
 
     fun selectCategory(index: Int) {

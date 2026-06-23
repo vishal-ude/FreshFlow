@@ -21,12 +21,16 @@ import com.example.freshflow.features.splash.presentation.SplashScreen
 import com.example.freshflow.features.search.presentation.SearchScreen
 import com.example.freshflow.features.address.presentation.AddressScreen
 import com.example.freshflow.features.freshbot.presentation.FreshBotPreferencesScreen
+import com.example.freshflow.features.location.presentation.LocationScreen
 import com.example.freshflow.features.product.data.Product
 import com.example.freshflow.features.support.presentation.HelpSupportScreen
 import com.example.freshflow.features.privacy.presentation.PrivacyScreen
 import com.example.freshflow.features.productdetail.presentation.ProductDetailScreen
 import com.example.freshflow.features.tracking.presentation.OrderTrackingScreen
 import com.example.freshflow.features.wishlist.presentation.WishlistScreen
+import com.example.freshflow.features.wishlist.presentation.components.WishlistRepository
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.freshflow.features.location.presentation.LocationViewModel
 
 @Composable
 fun FreshFlowNavGraph(themeViewModel: ThemeViewModel) {
@@ -40,7 +44,6 @@ fun FreshFlowNavGraph(themeViewModel: ThemeViewModel) {
             val phone = backStackEntry.arguments?.getString("phone") ?: ""
             OtpScreen(navController = navController, phone = phone)
         }
-        composable(Routes.LOCATION) { }
         composable(Routes.HOME) { HomeScreen(navController) }
         composable(Routes.CATEGORIES) { CategoriesScreen(navController) }
         composable(Routes.AI_ASSISTANT) { AiAssistantScreen() }
@@ -67,13 +70,25 @@ fun FreshFlowNavGraph(themeViewModel: ThemeViewModel) {
             product?.let {
                 ProductDetailScreen(
                     navController = navController,
-                    product = it
+                    product = it,
+                    onFavoriteClick = { product ->
+                        WishlistRepository.toggle(product)
+                    }
                 )
             }
         }
 
+
         composable(Routes.WISHLIST) {
             WishlistScreen(navController)
+        }
+
+        composable(Routes.LOCATION) {
+            val viewModel: LocationViewModel = hiltViewModel()
+            LocationScreen(
+                navController = navController,
+                viewModel = viewModel
+            )
         }
 
         composable(Routes.ADDRESSES) {

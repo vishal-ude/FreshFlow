@@ -1,7 +1,6 @@
 package com.example.freshflow.features.home.presentation.components
 
 import android.widget.Toast
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -15,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -30,7 +30,6 @@ fun ProductCard(
     onFavoriteClick: () -> Unit = {},
     onProductClick: (Product) -> Unit
 ) {
-
     val context = LocalContext.current
 
     AppCard(
@@ -43,25 +42,22 @@ fun ProductCard(
         Column(
             modifier = Modifier.padding(12.dp)
         ) {
-
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(120.dp)
             ) {
-
                 AsyncImage(
                     model = product.thumbnail,
                     contentDescription = product.title,
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(
-                            MaterialTheme.colorScheme.surfaceVariant,
-                            RoundedCornerShape(14.dp)
-                        ),
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentScale = ContentScale.Crop
                 )
 
+                // ❤️ वरती Favorite (Heart) Button
                 Card(
                     modifier = Modifier
                         .padding(8.dp)
@@ -78,20 +74,18 @@ fun ProductCard(
                         onClick = {
                             onFavoriteClick()
                         },
-
                     ) {
                         Icon(
-                            imageVector =
-                                if (product.isFavorite)
-                                    Icons.Default.Favorite
-                                else
-                                    Icons.Default.FavoriteBorder,
+                            // ✅ येथे Favorite आणि FavoriteBorder आयकॉन वापरला आहे
+                            imageVector = if (product.isFavorite)
+                                Icons.Default.Favorite
+                            else
+                                Icons.Default.FavoriteBorder,
                             contentDescription = "Wishlist",
-                            tint =
-                                if (product.isFavorite)
-                                    Color.Red
-                                else
-                                    MaterialTheme.colorScheme.primary
+                            tint = if (product.isFavorite)
+                                Color.Red
+                            else
+                                MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -122,17 +116,16 @@ fun ProductCard(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement =
-                    Arrangement.SpaceBetween,
-                verticalAlignment =
-                    Alignment.CenterVertically
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = "₹${product.price}",
                     style = MaterialTheme.typography.titleMedium
                 )
 
-                OutlinedButton(
+                // ➕ खाली Plus Button (बॉर्डर नसलेले)
+                Button(
                     onClick = {
                         CartRepository.addToCart(product)
                         Toast.makeText(
@@ -140,28 +133,18 @@ fun ProductCard(
                             "${product.title} Added to cart 🛒",
                             Toast.LENGTH_SHORT
                         ).show()
-
                     },
-
-                    border = BorderStroke(
-                        1.5.dp,
-                        MaterialTheme.colorScheme.primary
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary
                     ),
-
                     shape = RoundedCornerShape(12.dp),
-
                     contentPadding = PaddingValues(0.dp),
-
-                    modifier = Modifier.size(
-                        width = 42.dp,
-                        height = 42.dp
-                    )
+                    modifier = Modifier.size(width = 42.dp, height = 42.dp)
                 ) {
-
                     Icon(
-                        imageVector = Icons.Default.Add,
+                        imageVector = Icons.Default.Add, // ✅ येथे Plus आयकॉन आहे
                         contentDescription = "Add To Cart",
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = Color.White
                     )
                 }
             }

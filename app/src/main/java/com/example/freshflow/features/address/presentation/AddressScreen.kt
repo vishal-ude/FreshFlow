@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.example.freshflow.features.address.domain.model.AddressModel
 import com.example.freshflow.features.address.presentation.components.AddressCard
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -113,12 +114,13 @@ fun AddressScreen(
                 )
             }
 
-            items(
-                state.addresses
-            ) { address ->
+            items(state.addresses) { address ->
 
                 AddressCard(
-                    address = address
+                    address = address,
+                    onClick = {
+
+                    }
                 )
             }
 

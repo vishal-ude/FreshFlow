@@ -1,5 +1,6 @@
 package com.example.freshflow.features.checkout.presentation
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -18,19 +19,47 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.freshflow.core.components.AppCard
 import com.example.freshflow.core.navigation.Routes
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.freshflow.features.cart.presentation.CartRepository
+import com.example.freshflow.features.orders.presentation.OrderRepository
+import com.example.freshflow.features.orders.presentation.OrderSuccessUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CheckoutScreen(
     navController: NavController,
-    viewModel: CheckoutViewModel = viewModel()
+    viewModel: CheckoutViewModel = hiltViewModel()
 ) {
+
+
     val state by viewModel.uiState.collectAsState()
+
+    val order by OrderRepository.lastOrder.collectAsState()
+
+    val context = LocalContext.current
+
+
+    val subtotal =
+        state.cartItems.sumOf {
+            it.product.price * it.quantity
+        }
+
+    val tax =
+        (subtotal * 0.05).toInt()
+
+    val total =
+        subtotal +
+                tax -
+                state.discount
+
+
 
     Scaffold(
         topBar = {
@@ -96,10 +125,74 @@ fun CheckoutScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
+
                     Button(
+
                         onClick = {
-                            navController.navigate(Routes.ORDER_SUCCESS)
+
+                                when {
+
+                                    state.address.isBlank() -> {
+                                        Toast.makeText(
+                                            context,
+                                            "Please select delivery address",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+
+                                    state.selectedPayment == "CARD" &&
+                                            state.cardNumber.isBlank() -> {
+
+                                        Toast.makeText(
+                                            context,
+                                            "Enter card number",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+
+                                    state.selectedPayment == "CARD" &&
+                                            state.expiryDate.isBlank() -> {
+
+                                        Toast.makeText(
+                                            context,
+                                            "Enter expiry date",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+
+                                    state.selectedPayment == "CARD" &&
+                                            state.cvv.isBlank() -> {
+
+                                        Toast.makeText(
+                                            context,
+                                            "Enter CVV",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+
+                                    else -> {
+                                        OrderRepository.saveOrder(
+                                            OrderSuccessUiState(
+                                                orderId =
+                                                    "FF-${System.currentTimeMillis()}",
+                                                address = state.address,
+                                                totalAmount = total.toInt(),
+                                                items = state.cartItems
+                                            )
+                                        )
+
+                                        CartRepository.clearCart()
+
+                                        navController.navigate(Routes.ORDER_SUCCESS) {
+                                            popUpTo(Routes.CART) {
+                                                inclusive = true
+                                            }
+                                        }
+                                    }
+                                }
+
                         },
+                        enabled = state.cartItems.isNotEmpty(),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(58.dp),
@@ -109,7 +202,9 @@ fun CheckoutScreen(
 
                         Spacer(modifier = Modifier.width(8.dp))
 
-                        Text("Place Order • ₹518")
+                        Text(
+                            "Place Order • ₹$total"
+                        )
                     }
                 }
             }
@@ -149,13 +244,20 @@ fun CheckoutScreen(
                         Text("Home")
 
                         Text(
-                            state.address,
+                            if (state.address.isBlank())
+                                "No address selected"
+                            else
+                                state.address,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
                     TextButton(
-                        onClick = {}
+                        onClick = {
+                            navController.navigate(
+                                Routes.ADDRESSES
+                            )
+                        }
                     ) {
                         Text("Change")
                     }
@@ -199,12 +301,114 @@ fun CheckoutScreen(
                 viewModel.selectPayment("UPI")
             }
 
+            if (state.selectedPayment == "UPI") {
+
+                AppCard {
+
+                    Column(
+                        modifier = Modifier.padding(16.dp)
+                    ) {
+
+                        Text(
+                            "Select UPI App",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        UpiOption(
+                            title = "Google Pay",
+                            selected =
+                                state.selectedUpiApp == "Google Pay"
+                        ) {
+                            viewModel.selectUpiApp("Google Pay")
+                        }
+
+                        UpiOption(
+                            title = "PhonePe",
+                            selected =
+                                state.selectedUpiApp == "PhonePe"
+                        ) {
+                            viewModel.selectUpiApp("PhonePe")
+                        }
+
+                        UpiOption(
+                            title = "Paytm",
+                            selected =
+                                state.selectedUpiApp == "Paytm"
+                        ) {
+                            viewModel.selectUpiApp("Paytm")
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
             PaymentOption(
                 title = "Credit / Debit Card",
                 icon = Icons.Default.CreditCard,
                 selected = state.selectedPayment == "CARD"
             ) {
                 viewModel.selectPayment("CARD")
+
+            }
+
+            if (state.selectedPayment == "CARD") {
+
+                AppCard {
+
+                    Column(
+                        modifier = Modifier.padding(16.dp)
+                    ) {
+
+                        Text(
+                            "Card Details",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        OutlinedTextField(
+                            value = state.cardNumber,
+                            onValueChange = {
+                                viewModel.updateCardNumber(it)
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = {
+                                Text("Card Number")
+                            }
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        OutlinedTextField(
+                            value = state.expiryDate,
+                            onValueChange = {
+                                viewModel.updateExpiry(it)
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = {
+                                Text("MM/YY")
+                            }
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        OutlinedTextField(
+                            value = state.cvv,
+                            onValueChange = {
+                                viewModel.updateCvv(it)
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = {
+                                Text("CVV")
+                            }
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
             }
 
             PaymentOption(
@@ -218,9 +422,40 @@ fun CheckoutScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             AppCard {
+
                 Column(
                     modifier = Modifier.padding(16.dp)
                 ) {
+                    Text(
+                        "Order Items",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    state.cartItems.forEach { item ->
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("${item.product.title} x${item.quantity}")
+
+                            Text(
+                                "₹${item.product.price * item.quantity}"
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 12.dp)
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+
                     Text(
                         "Order Summary",
                         style = MaterialTheme.typography.titleMedium
@@ -228,37 +463,64 @@ fun CheckoutScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    SummaryRow("Subtotal", "₹499")
-                    SummaryRow("Delivery Fee", "FREE")
-                    SummaryRow("Taxes", "₹19")
+                    SummaryRow(
+                        "Subtotal",
+                        "₹$subtotal"
+                    )
+
+
+                    SummaryRow(
+                        "Delivery Fee",
+                        "FREE"
+                    )
+
+                    SummaryRow(
+                        "Coupon Discount",
+                        "-₹${state.discount}"
+                    )
+
+
+                    SummaryRow(
+                        "Taxes",
+                        "₹$tax"
+                    )
+
 
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 12.dp)
                     )
 
-                    SummaryRow("Total", "₹518")
+                    SummaryRow(
+                        "Total",
+                        "₹$total"
+                    )
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(
-                                MaterialTheme.colorScheme.primaryContainer,
-                                RoundedCornerShape(14.dp)
+                    if (state.discount > 0) {
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(
+                                    MaterialTheme.colorScheme.primaryContainer,
+                                    RoundedCornerShape(14.dp)
+                                )
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                Icons.Default.StickyNote2,
+                                null,
+                                tint = MaterialTheme.colorScheme.primary
                             )
-                            .padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Default.StickyNote2,
-                            null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
 
-                        Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
 
-                        Text("You saved ₹50 on delivery 🎉")
+                            Text(
+                                "You saved ₹${state.discount} 🎉"
+                            )
+                        }
                     }
                 }
             }
@@ -275,6 +537,7 @@ fun PaymentOption(
     selected: Boolean,
     onClick: () -> Unit
 ) {
+
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
@@ -308,7 +571,33 @@ fun PaymentOption(
             )
         }
     }
+
 }
+
+@Composable
+fun UpiOption(
+    title: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+
+        RadioButton(
+            selected = selected,
+            onClick = onClick
+        )
+
+        Text(text = title)
+    }
+}
+
+
 
 @Composable
 fun SummaryRow(

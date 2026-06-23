@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -13,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.freshflow.core.navigation.Routes
+import com.example.freshflow.features.cart.presentation.CartRepository
 import com.example.freshflow.features.home.presentation.components.BottomNavBar
 import com.example.freshflow.features.orders.presentation.components.ActiveOrderCard
 import com.example.freshflow.features.orders.presentation.components.PastOrderCard
@@ -23,6 +25,8 @@ fun OrderHistoryScreen(
     viewModel: OrderHistoryViewModel = viewModel()
 ) {
 
+    val cartItems by CartRepository.cartItems.collectAsState()
+
     val state by viewModel
         .uiState
         .collectAsStateWithLifecycle()
@@ -32,7 +36,8 @@ fun OrderHistoryScreen(
         bottomBar = {
             BottomNavBar(
                 navController = navController,
-                currentRoute = Routes.ORDERS
+                currentRoute = Routes.ORDERS,
+                cartCount = cartItems.sumOf { it.quantity }
             )
         }
 

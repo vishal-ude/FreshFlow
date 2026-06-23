@@ -1,5 +1,6 @@
 package com.example.freshflow.features.home.presentation
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.freshflow.features.product.data.FakeProducts
@@ -8,24 +9,50 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class HomeViewModel : ViewModel() {
+
+@HiltViewModel
+class HomeViewModel @Inject constructor() : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
-    init { loadProducts() }
+    init {
+        Log.d("SUPABASE", "Connected")
+        loadProducts()
+    }
 
     private fun loadProducts() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
-            kotlinx.coroutines.delay(1800)
+
+            _uiState.value =
+                _uiState.value.copy(
+                    isLoading = true
+                )
+
+            kotlinx.coroutines.delay(1200)
+
             try {
-                val products = FakeProducts.products
-                _uiState.value = _uiState.value.copy(products = products, isLoading = false)
+
+                val products =
+                    FakeProducts.products
+
+                _uiState.value =
+                    _uiState.value.copy(
+                        products = products,
+                        isLoading = false
+                    )
+
             } catch (e: Exception) {
+
                 e.printStackTrace()
-                _uiState.value = _uiState.value.copy(isLoading = false)
+
+                _uiState.value =
+                    _uiState.value.copy(
+                        isLoading = false
+                    )
             }
         }
     }

@@ -14,7 +14,8 @@ import com.example.freshflow.features.product.data.Product
 fun CategoryProductsSection(
     title: String,
     products: List<Product>,
-    onProductClick: (Product) -> Unit
+    onProductClick: (Product) -> Unit,
+    onFavoriteClick: (Product) -> Unit
 ) {
 
     Column {
@@ -52,7 +53,9 @@ fun CategoryProductsSection(
                     ProductCard(
                         product = product,
                         onProductClick = onProductClick,
-                        onFavoriteClick = {}
+                        onFavoriteClick = {
+                            onFavoriteClick(product)
+                        }
                     )
                 }
             }

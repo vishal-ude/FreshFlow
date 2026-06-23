@@ -1,5 +1,6 @@
 package com.example.freshflow.features.cart.presentation
 
+import com.example.freshflow.features.cart.data.Coupon
 import com.example.freshflow.features.product.data.Product
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,7 +13,7 @@ object CartRepository {
     val cartItems =
         _cartItems.asStateFlow()
 
-    fun addToCart(product: Product) {
+    fun addToCart(product: Product, quantity: Int = 1) {
 
         val current =
             _cartItems.value.toMutableList()
@@ -42,6 +43,27 @@ object CartRepository {
 
         _cartItems.value = current
     }
+
+    val coupons = listOf(
+
+        Coupon(
+            code = "FRESH20",
+            minOrderAmount = 500,
+            discountAmount = 20
+        ),
+
+        Coupon(
+            code = "FRESH50",
+            minOrderAmount = 1000,
+            discountAmount = 50
+        ),
+
+        Coupon(
+            code = "FRESH100",
+            minOrderAmount = 2000,
+            discountAmount = 100
+        )
+    )
 
     fun increaseQty(index: Int) {
 
@@ -76,5 +98,20 @@ object CartRepository {
         }
 
         _cartItems.value = current
+    }
+
+    private val _discount =
+        MutableStateFlow(0)
+
+    val discount =
+        _discount.asStateFlow()
+
+    fun setDiscount(value: Int) {
+        _discount.value = value
+    }
+
+    fun clearCart() {
+        _cartItems.value = emptyList()
+        _discount.value = 0
     }
 }

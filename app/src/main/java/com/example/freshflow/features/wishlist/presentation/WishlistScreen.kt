@@ -64,6 +64,7 @@ fun WishlistScreen(
 
             EmptyWishlist(
                 onExploreClick = {
+                    navController.navigate(Routes.HOME)
 
                 }
             )
@@ -104,17 +105,31 @@ fun WishlistScreen(
                             product = product,
 
                             onRemove = {
-                                viewModel.removeFromWishlist(
-                                    product.id
-                                )
+                                viewModel.removeFromWishlist(product.id)
                             },
 
                             onAddToCart = {
 
                                 CartRepository.addToCart(product)
 
+                                viewModel.removeFromWishlist(product.id)
+
+                                navController.navigate(Routes.CART)
+
+
+                            },
+
+                            onClick = {
+
+                                navController.currentBackStackEntry
+                                    ?.savedStateHandle
+                                    ?.set(
+                                        "product",
+                                        product
+                                    )
+
                                 navController.navigate(
-                                    Routes.CART
+                                    Routes.PRODUCT_DETAIL
                                 )
                             }
                         )

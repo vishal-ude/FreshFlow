@@ -3,7 +3,7 @@ package com.example.freshflow.features.home.presentation
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow // ठेवलं आहे (वापरायचं असेल तर)
+import com.google.accompanist.permissions.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -15,13 +15,19 @@ import com.example.freshflow.features.home.presentation.components.PremiumHomeHe
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.freshflow.features.wishlist.presentation.components.WishlistRepository
-import com.example.freshflow.core.components.ShimmerBanner // ठेवलं आहे
 import com.example.freshflow.core.components.ShimmerProductCard
 import com.example.freshflow.core.navigation.Routes
 import com.example.freshflow.features.home.presentation.components.*
 import com.example.freshflow.features.product.data.FakeProducts // बॅकअप किंवा कॅटेगरी लिस्टसाठी ठेवलं आहे
-import com.example.freshflow.features.product.data.Product
+import androidx.compose.runtime.collectAsState
+import com.example.freshflow.features.cart.presentation.CartRepository
+import com.example.freshflow.features.location.data.LocationPreferences
+import com.example.freshflow.features.location.presentation.getAddressFromLocation
+import com.example.freshflow.features.location.presentation.LocationHelper
 
+
+
+@OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun HomeScreen(
     navController: NavController,
@@ -30,16 +36,45 @@ fun HomeScreen(
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
 
+    val locationPermissionState =
+        rememberPermissionState(
+            android.Manifest.permission.ACCESS_FINE_LOCATION
+        )
+
+    var currentAddress by remember {
+        mutableStateOf("")
+    }
+
     var selectedCategory by remember {
         mutableStateOf<String?>(null)
     }
 
+    val prefs =
+        remember {
+            LocationPreferences(context)
+        }
+
     var backPressedTime by remember {
         mutableLongStateOf(0L)
     }
+    val wishlistCount by
+    WishlistRepository
+        .wishlistProducts
+        .collectAsState()
+
+    LaunchedEffect(Unit) {
+
+        prefs.addressFlow.collect { address ->
+
+            currentAddress = address
+        }
+    }
+
+
 
 
     BackHandler {
+
         if (System.currentTimeMillis() - backPressedTime < 2000) {
             (context as? android.app.Activity)?.finish()
         } else {
@@ -53,11 +88,14 @@ fun HomeScreen(
         }
     }
 
+    val cartItems by CartRepository.cartItems.collectAsState()
+
     Scaffold(
         bottomBar = {
             BottomNavBar(
                 navController = navController,
-                currentRoute = Routes.HOME
+                currentRoute = Routes.HOME,
+                cartCount = cartItems.sumOf { it.quantity }
             )
         },
         floatingActionButton = {
@@ -77,17 +115,20 @@ fun HomeScreen(
         ) {
 
             PremiumHomeHeader(
-
                 onCategorySelected = {
                     selectedCategory = it
                 },
-
                 onWishlistClick = {
-                    navController.navigate(
-                        Routes.WISHLIST
-                    )
+                    navController.navigate(Routes.WISHLIST)
+                },
+                wishlistCount = wishlistCount.size,
+                address = currentAddress,
+
+                onLocationClick = {
+                    navController.navigate(Routes.LOCATION)
                 }
             )
+
 
 
             SearchBar(
@@ -105,7 +146,6 @@ fun HomeScreen(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // वरचा पहिला Shimmer Row (स्क्रीनच्या बाहेर जाऊ नये म्हणून weight दिले आहे)
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()
@@ -139,7 +179,7 @@ fun HomeScreen(
                 if (selectedCategory == null) {
 
                     DealSection(
-                        products = state.products.take(5),
+                        products = state.products.take(6),
                         onProductClick = { product ->
                             navController.currentBackStackEntry
                                 ?.savedStateHandle
@@ -189,14 +229,15 @@ fun HomeScreen(
 
                                     navController.currentBackStackEntry
                                         ?.savedStateHandle
-                                        ?.set(
-                                            "product",
-                                            product
-                                        )
+                                        ?.set("product", product)
 
                                     navController.navigate(
                                         Routes.PRODUCT_DETAIL
                                     )
+                                },
+
+                                onFavoriteClick = { product ->
+                                    viewModel.toggleFavorite(product.id)
                                 }
                             )
                         }
@@ -204,11 +245,9 @@ fun HomeScreen(
                 } else {
 
                     CategoryProductsSection(
-
                         title = selectedCategory!!,
 
                         products = state.products.filter {
-
                             it.category.equals(
                                 selectedCategory,
                                 ignoreCase = true
@@ -219,14 +258,15 @@ fun HomeScreen(
 
                             navController.currentBackStackEntry
                                 ?.savedStateHandle
-                                ?.set(
-                                    "product",
-                                    product
-                                )
+                                ?.set("product", product)
 
                             navController.navigate(
                                 Routes.PRODUCT_DETAIL
                             )
+                        },
+
+                        onFavoriteClick = { product ->
+                            viewModel.toggleFavorite(product.id)
                         }
                     )
                 }

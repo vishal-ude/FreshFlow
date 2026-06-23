@@ -16,7 +16,8 @@ import com.example.freshflow.core.navigation.Routes
 @Composable
 fun BottomNavBar(
     navController: NavController,
-    currentRoute: String
+    currentRoute: String,
+    cartCount: Int = 0
 ) {
 
     fun navigateTo(route: String) {
@@ -76,9 +77,32 @@ fun BottomNavBar(
             colors = NavigationBarItemDefaults.colors(
                 indicatorColor = MaterialTheme.colorScheme.primaryContainer
             ),
+
             icon = {
-                Icon(Icons.Default.ShoppingCart, null)
+
+                BadgedBox(
+
+                    badge = {
+
+                        if (cartCount > 0) {
+
+                            Badge {
+                                Text(
+                                    text = cartCount.toString()
+                                )
+                            }
+                        }
+                    }
+
+                ) {
+
+                    Icon(
+                        Icons.Default.ShoppingCart,
+                        contentDescription = null
+                    )
+                }
             },
+
             label = {
                 Text("Cart")
             }

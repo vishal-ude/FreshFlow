@@ -31,6 +31,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.freshflow.core.components.AppCard
 import com.example.freshflow.core.navigation.Routes
+import com.example.freshflow.features.cart.presentation.CartRepository
 import com.example.freshflow.ui.theme.ThemeViewModel
 import com.example.freshflow.features.home.presentation.components.BottomNavBar
 
@@ -43,11 +44,14 @@ fun ProfileScreen(
     val state by viewModel.uiState.collectAsState()
     val isDark by themeViewModel.isDarkMode.collectAsState()
 
+    val cartItems by CartRepository.cartItems.collectAsState()
+
     Scaffold(
         bottomBar = {
             BottomNavBar(
                 navController = navController,
-                currentRoute = Routes.PROFILE
+                currentRoute = Routes.PROFILE,
+                cartCount = cartItems.sumOf { it.quantity }
             )
         }
     ) { padding ->

@@ -1,7 +1,8 @@
 package com.example.freshflow.features.cart.presentation
 
-import com.example.freshflow.features.product.data.FakeProducts
-
 data class CartUiState(
-    val items: List<CartItem> = emptyList()
+    val items: List<CartItem> = emptyList(),
+    val couponCode: String = "",
+    val discount: Int = 0,
+    val couponMessage: String = ""
 )

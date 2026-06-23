@@ -21,12 +21,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.compose.foundation.clickable
 import com.example.freshflow.core.navigation.Routes
 
 @Composable
 fun PremiumHomeHeader(
     onCategorySelected: (String?) -> Unit,
-    onWishlistClick: () -> Unit
+    onWishlistClick: () -> Unit,
+    wishlistCount: Int,
+    address: String,
+    onLocationClick: () -> Unit
 
     )
 {
@@ -38,6 +42,7 @@ fun PremiumHomeHeader(
             .background(
                 MaterialTheme.colorScheme.background
             )
+
     ) {
 
         Spacer(modifier = Modifier.height(10.dp))
@@ -47,10 +52,12 @@ fun PremiumHomeHeader(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+
                 .padding(
                     horizontal = 18.dp,
                     vertical = 10.dp
                 ),
+
 
             horizontalArrangement =
                 Arrangement.SpaceBetween,
@@ -62,8 +69,11 @@ fun PremiumHomeHeader(
             // LEFT SIDE - LOCATION
 
             Row(
-                verticalAlignment =
-                    Alignment.CenterVertically
+                modifier = Modifier
+                    .clickable {
+                        onLocationClick()
+                    },
+                verticalAlignment = Alignment.CenterVertically
             ) {
 
                 Box(
@@ -73,10 +83,8 @@ fun PremiumHomeHeader(
                         .background(
                             MaterialTheme.colorScheme.primary
                         ),
-
                     contentAlignment = Alignment.Center
                 ) {
-
                     Icon(
                         Icons.Default.LocationOn,
                         contentDescription = null,
@@ -84,30 +92,20 @@ fun PremiumHomeHeader(
                     )
                 }
 
-                Spacer(
-                    modifier = Modifier.width(12.dp)
-                )
+                Spacer(modifier = Modifier.width(12.dp))
 
                 Column {
 
                     Text(
                         text = "Delivery in 10 mins",
-                        style =
-                            MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold
                     )
 
-                    Spacer(
-                        modifier = Modifier.height(2.dp)
-                    )
-
                     Text(
-                        text = "Pune, Maharashtra",
-                        style =
-                            MaterialTheme.typography.bodySmall,
-                        color =
-                            MaterialTheme.colorScheme
-                                .onSurfaceVariant
+                        text = address,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -115,112 +113,45 @@ fun PremiumHomeHeader(
             // RIGHT SIDE - ICONS
 
             Row(
-                horizontalArrangement =
-                    Arrangement.spacedBy(6.dp),
-
-                verticalAlignment =
-                    Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-
-                Card(
-                    shape = CircleShape,
-                    colors = CardDefaults.cardColors(
-                        containerColor =
-                            MaterialTheme.colorScheme.surface
-                    )
-                ) {
-
-                    IconButton(
-                        onClick = {
-                            onWishlistClick()
-                        },
-                        modifier = Modifier.size(40.dp)
-                    ) {
-
-                        Icon(
-                            Icons.Default.Favorite,
-                            contentDescription = null,
-                            tint = Color.Red
-                        )
+                Box {
+                    Card(shape = CircleShape) {
+                        IconButton(onClick = { onWishlistClick() }) {
+                            Icon(
+                                Icons.Default.Favorite,
+                                contentDescription = null,
+                                tint = Color.Red
+                            )
+                        }
+                    }
+                    if (wishlistCount > 0) {
+                        Badge(modifier = Modifier.align(Alignment.TopEnd)) {
+                            Text("$wishlistCount")
+                        }
                     }
                 }
 
                 Card(
                     shape = CircleShape,
                     colors = CardDefaults.cardColors(
-                        containerColor =
-                            MaterialTheme.colorScheme.surface
+                        containerColor = MaterialTheme.colorScheme.surface
                     ),
-                    elevation = CardDefaults.cardElevation(
-                        defaultElevation = 6.dp
-                    )
+                    elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
                 ) {
-
                     IconButton(
                         onClick = {},
-                        modifier = Modifier.size(40.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
-
-                        Icon(
-                            Icons.Default.Notifications,
-                            contentDescription = null
-                        )
+                        Icon(Icons.Default.Notifications, contentDescription = null)
                     }
                 }
             }
         }
+
+    }
         Spacer(modifier = Modifier.height(8.dp))
-
-        // REAL SEARCH BAR
-
-//        OutlinedTextField(
-//            value = search,
-//
-//            onValueChange = {
-//                search = it
-//            },
-//
-//            modifier = Modifier
-//                .fillMaxWidth()
-//                .padding(horizontal = 18.dp),
-//
-//            placeholder = {
-//                Text(
-//                    "Search fruits, snacks, drinks..."
-//                )
-//            },
-//
-//            leadingIcon = {
-//                Icon(
-//                    Icons.Default.Search,
-//                    contentDescription = null,
-//
-//                    tint =
-//                        MaterialTheme.colorScheme.primary
-//                )
-//            },
-//
-//            singleLine = true,
-//
-//            shape = RoundedCornerShape(22.dp),
-//
-//            colors = OutlinedTextFieldDefaults.colors(
-//
-//                focusedContainerColor =
-//                    MaterialTheme.colorScheme.surface,
-//
-//                unfocusedContainerColor =
-//                    MaterialTheme.colorScheme.surface,
-//
-//                focusedBorderColor =
-//                    MaterialTheme.colorScheme.primary,
-//
-//                unfocusedBorderColor =
-//                    MaterialTheme.colorScheme.surfaceVariant
-//            )
-//        )
-//
-//        Spacer(modifier = Modifier.height(18.dp))
 
         // PREMIUM OFFER CARD
 
@@ -382,4 +313,3 @@ fun PremiumHomeHeader(
 
         Spacer(modifier = Modifier.height(18.dp))
     }
-}

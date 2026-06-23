@@ -1,7 +1,7 @@
 package com.example.freshflow.features.address.presentation
 
-import com.example.freshflow.features.address.data.Address
+import com.example.freshflow.features.address.domain.model.AddressModel
 
 data class AddressUiState(
-    val addresses: List<Address> = emptyList()
+    val addresses: List<AddressModel> = emptyList()
 )
