@@ -171,10 +171,22 @@ fun CheckoutScreen(
                                     }
 
                                     else -> {
+
+                                        val orderId = "FF-${System.currentTimeMillis()}"
+
+                                        viewModel.placeOrder(
+                                            orderId,
+                                            total.toDouble()
+                                        )
+                                        Toast.makeText(
+                                            context,
+                                            "Order Placed Successfully",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+
                                         OrderRepository.saveOrder(
                                             OrderSuccessUiState(
-                                                orderId =
-                                                    "FF-${System.currentTimeMillis()}",
+                                                orderId = orderId,
                                                 address = state.address,
                                                 totalAmount = total.toInt(),
                                                 items = state.cartItems

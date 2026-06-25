@@ -14,7 +14,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.compose.material.icons.filled.ArrowBack
 import com.example.freshflow.core.navigation.Routes
-import com.example.freshflow.features.cart.presentation.CartViewModel
 import com.example.freshflow.features.wishlist.presentation.components.EmptyWishlist
 import com.example.freshflow.features.wishlist.presentation.components.WishlistCard
 import com.example.freshflow.features.cart.presentation.CartRepository

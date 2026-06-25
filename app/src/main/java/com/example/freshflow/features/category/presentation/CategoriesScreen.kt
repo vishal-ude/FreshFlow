@@ -93,23 +93,17 @@ fun CategoriesScreen(
                         CategoryCard(
                             product = item,
 
+                            onFavoriteClick = {
+                                viewModel.toggleFavorite(item.id)
+                            },
 
-                            onClick = {
+                            onProductClick = { selectedProduct ->
 
                                 navController.currentBackStackEntry
                                     ?.savedStateHandle
-                                    ?.set(
-                                        "product",
-                                        item
-                                    )
+                                    ?.set("product", selectedProduct)
 
-                                navController.navigate(
-                                    Routes.PRODUCT_DETAIL
-                                )
-                            },
-
-                            onFavoriteClick = {
-                                viewModel.toggleFavorite(item.id)
+                                navController.navigate(Routes.PRODUCT_DETAIL)
                             }
                         )
                     }

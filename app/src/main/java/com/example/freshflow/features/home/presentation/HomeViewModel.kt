@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.freshflow.features.product.data.FakeProducts
+import com.example.freshflow.features.product.data.ProductRepository
 import com.example.freshflow.features.wishlist.presentation.components.WishlistRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,7 +15,9 @@ import javax.inject.Inject
 
 
 @HiltViewModel
-class HomeViewModel @Inject constructor() : ViewModel() {
+class HomeViewModel @Inject constructor(
+    private val repository: ProductRepository
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
@@ -26,33 +29,16 @@ class HomeViewModel @Inject constructor() : ViewModel() {
 
     private fun loadProducts() {
         viewModelScope.launch {
-
-            _uiState.value =
-                _uiState.value.copy(
-                    isLoading = true
-                )
-
-            kotlinx.coroutines.delay(1200)
-
+            _uiState.value = _uiState.value.copy(isLoading = true)
             try {
-
-                val products =
-                    FakeProducts.products
-
-                _uiState.value =
-                    _uiState.value.copy(
-                        products = products,
-                        isLoading = false
-                    )
-
+                val products = repository.getProducts()
+                _uiState.value = _uiState.value.copy(
+                    products = products,
+                    isLoading = false
+                )
             } catch (e: Exception) {
-
-                e.printStackTrace()
-
-                _uiState.value =
-                    _uiState.value.copy(
-                        isLoading = false
-                    )
+                Log.e("SUPABASE", "Error: ${e.message}")
+                _uiState.value = _uiState.value.copy(isLoading = false)
             }
         }
     }

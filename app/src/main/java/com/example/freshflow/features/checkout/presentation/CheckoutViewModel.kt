@@ -15,7 +15,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CheckoutViewModel @Inject constructor(
-    private val locationPreferences: LocationPreferences
+    private val locationPreferences: LocationPreferences,
+    private val orderRepository: com.example.freshflow.features.orders.data.OrderRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CheckoutUiState())
@@ -32,6 +33,7 @@ class CheckoutViewModel @Inject constructor(
                         address = address
                     )
                 }
+
             }
         }
 
@@ -101,6 +103,29 @@ class CheckoutViewModel @Inject constructor(
             _uiState.value.copy(
                 cvv = value
             )
+    }
+
+    fun placeOrder(
+        orderId: String,
+        totalAmount: Double
+    ) {
+
+        viewModelScope.launch {
+
+            val order = com.example.freshflow.features.orders.data.OrderEntity(
+
+                order_id = orderId,
+
+                address = _uiState.value.address,
+
+                total_amount = totalAmount,
+
+                status = "Placed"
+            )
+
+            orderRepository.placeOrder(order)
+
+        }
     }
 
 

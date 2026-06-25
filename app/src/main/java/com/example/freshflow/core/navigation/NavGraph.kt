@@ -1,6 +1,7 @@
 package com.example.freshflow.core.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.example.freshflow.features.payment.presentation.PaymentScreen
@@ -22,7 +23,6 @@ import com.example.freshflow.features.search.presentation.SearchScreen
 import com.example.freshflow.features.address.presentation.AddressScreen
 import com.example.freshflow.features.freshbot.presentation.FreshBotPreferencesScreen
 import com.example.freshflow.features.location.presentation.LocationScreen
-import com.example.freshflow.features.product.data.Product
 import com.example.freshflow.features.support.presentation.HelpSupportScreen
 import com.example.freshflow.features.privacy.presentation.PrivacyScreen
 import com.example.freshflow.features.productdetail.presentation.ProductDetailScreen
@@ -31,6 +31,10 @@ import com.example.freshflow.features.wishlist.presentation.WishlistScreen
 import com.example.freshflow.features.wishlist.presentation.components.WishlistRepository
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.freshflow.features.location.presentation.LocationViewModel
+import com.example.freshflow.features.product.data.Product
+import com.example.freshflow.features.home.presentation.HomeViewModel
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 
 @Composable
 fun FreshFlowNavGraph(themeViewModel: ThemeViewModel) {
@@ -47,7 +51,6 @@ fun FreshFlowNavGraph(themeViewModel: ThemeViewModel) {
         composable(Routes.HOME) { HomeScreen(navController) }
         composable(Routes.CATEGORIES) { CategoriesScreen(navController) }
         composable(Routes.AI_ASSISTANT) { AiAssistantScreen() }
-        composable(Routes.CART) { CartScreen(navController) }
         composable(Routes.CHECKOUT) { CheckoutScreen(navController) }
         composable(Routes.ORDER_SUCCESS) { OrderSuccessScreen(navController) }
 
@@ -88,6 +91,19 @@ fun FreshFlowNavGraph(themeViewModel: ThemeViewModel) {
             LocationScreen(
                 navController = navController,
                 viewModel = viewModel
+            )
+        }
+
+        composable(Routes.CART) {
+            val homeEntry = remember(it) {
+                navController.getBackStackEntry(Routes.HOME)
+            }
+            val homeViewModel: HomeViewModel = hiltViewModel(homeEntry)
+            val state by homeViewModel.uiState.collectAsState()
+
+            CartScreen(
+                navController = navController,
+                products = state.products
             )
         }
 

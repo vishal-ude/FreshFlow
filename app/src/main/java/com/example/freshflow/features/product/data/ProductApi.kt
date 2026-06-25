@@ -4,6 +4,6 @@ import com.example.freshflow.features.product.data.ProductResponse
 import retrofit2.http.GET
 
 interface ProductApi {
-    @GET("products")
+    @GET("product")
     suspend fun getProducts(): ProductResponse
 }

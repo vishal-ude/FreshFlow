@@ -41,7 +41,7 @@ fun WishlistCard(
             Box {
 
                 AsyncImage(
-                    model = product.thumbnail,
+                    model = product.image,
                     contentDescription = product.title,
                     modifier = Modifier
                         .fillMaxWidth()

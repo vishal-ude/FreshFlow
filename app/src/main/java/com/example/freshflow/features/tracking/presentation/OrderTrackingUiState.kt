@@ -1,11 +1,16 @@
 package com.example.freshflow.features.tracking.presentation
 
+import com.google.android.gms.maps.model.LatLng
+
 data class OrderTrackingUiState(
-    val eta: String = "8 mins",
-    val deliveryPartner: String = "Mark Henderson",
-    val rating: String = "4.9",
-    val orderId: String = "FF-9281",
-    val orderStatus: String = "Out for Delivery",
-    val itemCount: Int = 6,
-    val total: String = "₹499"
+    val eta: String = "15 mins",
+    val deliveryPartner: String = "Rahul Patil",
+    val rating: Float = 4.8f,
+    val orderId: String = "FF2024001",
+    val itemCount: Int = 3,
+    val total: String = "₹245",
+    val riderLocation: LatLng = LatLng(18.5204, 73.8567),
+    val customerLocation: LatLng = LatLng(18.5314, 73.8446),
+    val routePoints: List<LatLng> = emptyList(),
+    val currentStep: Int = 2
 )

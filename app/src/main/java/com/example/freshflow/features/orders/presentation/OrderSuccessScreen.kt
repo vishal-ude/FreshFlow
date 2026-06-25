@@ -150,7 +150,7 @@ fun OrderSuccessScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    "Your fresh groceries are on the way 🚴",
+                    "Your fresh groceries are on the way 🚚",
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -200,9 +200,8 @@ fun OrderSuccessScreen(
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Card(
+                AppCard(
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(18.dp)
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp)
@@ -218,9 +217,9 @@ fun OrderSuccessScreen(
                     }
                 }
 
-                Card(
+                AppCard(
                     modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(18.dp)
+
                 ) {
                     Column(
                         modifier = Modifier.padding(16.dp)
@@ -253,8 +252,8 @@ fun OrderSuccessScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            Card(
-                shape = RoundedCornerShape(20.dp)
+            AppCard(
+
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp)

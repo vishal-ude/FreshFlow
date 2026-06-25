@@ -48,7 +48,7 @@ fun ProductCard(
                     .height(120.dp)
             ) {
                 AsyncImage(
-                    model = product.thumbnail,
+                    model = product.image,
                     contentDescription = product.title,
                     modifier = Modifier
                         .fillMaxSize()

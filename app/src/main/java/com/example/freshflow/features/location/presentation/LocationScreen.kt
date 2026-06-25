@@ -51,7 +51,7 @@ fun LocationScreen(
         if (locationPermissionState.status.isGranted && isLocating) {
             if (!helper.isGpsEnabled()) {
                 isLocating = false
-                locationError = "GPS बंद आहे."
+                locationError = "GPS is Off"
                 val intent = Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
                 context.startActivity(intent)
                 return@LaunchedEffect
@@ -69,7 +69,7 @@ fun LocationScreen(
                 },
                 onError = {
                     isLocating = false
-                    locationError = "Location मिळाली नाही. पुन्हा प्रयत्न करा."
+                    locationError = "Location not find please try again"
                 }
             )
         }
@@ -207,7 +207,7 @@ fun LocationScreen(
                         isLocating = true
                         if (!helper.isGpsEnabled()) {
                             isLocating = false
-                            locationError = "GPS बंद आहे."
+                            locationError = "GPS is off."
                             val intent = Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
                             context.startActivity(intent)
                         } else {
@@ -224,7 +224,7 @@ fun LocationScreen(
                                 },
                                 onError = {
                                     isLocating = false
-                                    locationError = "Location मिळाली नाही. पुन्हा प्रयत्न करा."
+                                    locationError = "Location not find try again."
                                 }
                             )
                         }
@@ -262,13 +262,13 @@ fun LocationScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
-                            text = if (isLocating) "Location शोधतोय..." else "Current Location वापरा",
+                            text = if (isLocating) "Location Searching..." else "Use Current Location",
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = "GPS वरून आत्ताची location",
+                            text = "Make GPS on location",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

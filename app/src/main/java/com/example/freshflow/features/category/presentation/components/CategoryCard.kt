@@ -22,49 +22,44 @@ import com.example.freshflow.core.components.AppCard
 import com.example.freshflow.features.product.data.Product
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import com.example.freshflow.features.cart.presentation.CartRepository
 
 @Composable
 fun CategoryCard(
     product: Product,
-    onClick: () -> Unit,
-    onFavoriteClick: () -> Unit,
-
-
-)
-{
+    onFavoriteClick: () -> Unit = {},
+    onProductClick: (Product) -> Unit
+) {
     val context = LocalContext.current
-
 
     AppCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable {
-                onClick()
+                onProductClick(product)
             }
     ) {
         Column(
             modifier = Modifier.padding(12.dp)
         ) {
-
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(120.dp)
             ) {
                 AsyncImage(
-                    model = product.thumbnail,
+                    model = product.image,
                     contentDescription = product.title,
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(
-                            MaterialTheme.colorScheme.surfaceVariant,
-                            RoundedCornerShape(14.dp)
-                        ),
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentScale = ContentScale.Crop
                 )
 
+                // ❤️ वरती Favorite (Heart) Button
                 Card(
                     modifier = Modifier
                         .padding(8.dp)
@@ -96,7 +91,6 @@ fun CategoryCard(
                         )
                     }
                 }
-
             }
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -111,6 +105,7 @@ fun CategoryCard(
                 text = product.title,
                 style = MaterialTheme.typography.titleMedium
             )
+
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
@@ -121,42 +116,40 @@ fun CategoryCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "₹${product.price}",
+                    style = MaterialTheme.typography.titleMedium
+                )
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                // ➕ खाली Plus Button (बॉर्डर नसलेले)
+                Button(
+                    onClick = {
+                        CartRepository.addToCart(product)
+                        Toast.makeText(
+                            context,
+                            "${product.title} Added to cart 🛒",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier.size(width = 42.dp, height = 42.dp)
                 ) {
-                    Text(
-                        text = "₹${product.price}",
-                        style = MaterialTheme.typography.titleMedium
+                    Icon(
+                        imageVector = Icons.Default.Add, // ✅ येथे Plus आयकॉन आहे
+                        contentDescription = "Add To Cart",
+                        tint = Color.White
                     )
-
-                    // ➕ खाली Plus Button (बॉर्डर नसलेले)
-                    Button(
-                        onClick = {
-                            CartRepository.addToCart(product)
-                            Toast.makeText(
-                                context,
-                                "${product.title} Added to cart 🛒",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary
-                        ),
-                        shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(0.dp),
-                        modifier = Modifier.size(width = 42.dp, height = 42.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Add, // ✅ येथे Plus आयकॉन आहे
-                            contentDescription = "Add To Cart",
-                            tint = Color.White
-                        )
-                    }
                 }
             }
         }
     }
-
+}

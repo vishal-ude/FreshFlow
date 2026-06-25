@@ -82,17 +82,32 @@ fun ProductDetailScreen(
         .asPaddingValues()
         .calculateTopPadding()
 
-    // 2. Fixed Status Bar Logic: Status bar चा रंग dynamic बदलण्यासाठी
+
+
+    // Status bar logic
     val window = activity?.window
+
+// ✅ HE NAV ADD KAR - screen sodताना reset
+    DisposableEffect(Unit) {
+        onDispose {
+            if (window != null) {
+                val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+                window.statusBarColor = android.graphics.Color.TRANSPARENT
+                insetsController.isAppearanceLightStatusBars = true
+            }
+        }
+    }
+
+// existing code
     LaunchedEffect(showToolbar) {
         if (window != null) {
             val insetsController = WindowCompat.getInsetsController(window, window.decorView)
             if (showToolbar) {
                 window.statusBarColor = android.graphics.Color.WHITE
-                insetsController.isAppearanceLightStatusBars = true // Status bar वरील चिन्हे गडद होतील
+                insetsController.isAppearanceLightStatusBars = true
             } else {
                 window.statusBarColor = android.graphics.Color.TRANSPARENT
-                insetsController.isAppearanceLightStatusBars = false // Status bar वरील चिन्हे पांढरी होतील
+                insetsController.isAppearanceLightStatusBars = false
             }
         }
     }
@@ -231,7 +246,7 @@ fun ProductDetailScreen(
                 item {
                     Box {
                         AsyncImage(
-                            model = product.thumbnail,
+                            model = product.image,
                             contentDescription = product.title,
                             modifier = Modifier
                                 .fillMaxWidth()

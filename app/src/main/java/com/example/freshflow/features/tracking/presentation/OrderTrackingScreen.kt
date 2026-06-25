@@ -1,56 +1,61 @@
 package com.example.freshflow.features.tracking.presentation
 
-
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.Chat
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DeliveryDining
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.ReceiptLong
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.freshflow.core.components.AppCard
 import com.example.freshflow.core.navigation.Routes
 import com.example.freshflow.features.home.presentation.components.BottomNavBar
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.maps.android.compose.*
+import androidx.hilt.navigation.compose.hiltViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OrderTrackingScreen(
     navController: NavController,
-    viewModel: OrderTrackingViewModel = viewModel()
+    viewModel: OrderTrackingViewModel =  hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
+
+    val cameraPositionState = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(state.riderLocation, 15f)
+    }
+
+    LaunchedEffect(state.riderLocation) {
+        cameraPositionState.animate(
+            CameraUpdateFactory.newLatLng(state.riderLocation),
+            durationMs = 1000
+        )
+    }
 
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
                 navigationIcon = {
-                    IconButton(
-                        onClick = {
-                            navController.popBackStack()
-                        }
-                    ) {
+                    IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.Default.ArrowBack, null)
                     }
                 },
-                title = {
-                    Text("Track Order")
-                },
+                title = { Text("Track Order") },
                 actions = {
                     IconButton(onClick = {}) {
                         Icon(Icons.Default.Share, null)
@@ -58,7 +63,6 @@ fun OrderTrackingScreen(
                 }
             )
         },
-
         bottomBar = {
             BottomNavBar(
                 navController = navController,
@@ -71,178 +75,178 @@ fun OrderTrackingScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize()
+                .verticalScroll(rememberScrollState())
         ) {
 
+            // 🗺️ Google Map
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(260.dp)
-                    .background(
-                        MaterialTheme.colorScheme.surfaceVariant
-                    )
+                    .height(300.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .padding(start = 60.dp)
-                        .size(56.dp)
-                        .background(
-                            MaterialTheme.colorScheme.primary,
-                            CircleShape
-                        ),
-                    contentAlignment = Alignment.Center
+                GoogleMap(
+                    modifier = Modifier.fillMaxSize(),
+                    cameraPositionState = cameraPositionState,
+                    properties = MapProperties(mapType = MapType.NORMAL),
+                    uiSettings = MapUiSettings(zoomControlsEnabled = false)
                 ) {
-                    Icon(
-                        Icons.Default.DeliveryDining,
-                        null,
-                        tint = MaterialTheme.colorScheme.onPrimary
+                    // 🛵 Rider
+                    Marker(
+                        state = MarkerState(position = state.riderLocation),
+                        title = state.deliveryPartner,
+                        icon = BitmapDescriptorFactory.defaultMarker(
+                            BitmapDescriptorFactory.HUE_ORANGE
+                        )
+                    )
+
+                    // 🏠 Customer
+                    Marker(
+                        state = MarkerState(position = state.customerLocation),
+                        title = "Your Location",
+                        icon = BitmapDescriptorFactory.defaultMarker(
+                            BitmapDescriptorFactory.HUE_GREEN
+                        )
+                    )
+
+                    // Completed route
+                    if (state.routePoints.size >= 2) {
+                        Polyline(
+                            points = state.routePoints,
+                            color = Color(0xFF4CAF50),
+                            width = 8f
+                        )
+                    }
+
+                    // Remaining route
+                    Polyline(
+                        points = listOf(state.riderLocation, state.customerLocation),
+                        color = Color(0xFF9E9E9E),
+                        width = 5f
                     )
                 }
 
-                Box(
+                // ETA Badge
+                Card(
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(40.dp)
-                        .size(56.dp)
-                        .background(
-                            MaterialTheme.colorScheme.secondaryContainer,
-                            CircleShape
-                        ),
-                    contentAlignment = Alignment.Center
+                        .align(Alignment.TopStart)
+                        .padding(12.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primary
+                    ),
+                    shape = RoundedCornerShape(20.dp)
                 ) {
-                    Icon(
-                        Icons.Default.Home,
-                        null
-                    )
+                    AnimatedContent(targetState = state.eta, label = "eta") { eta ->
+                        Text(
+                            text = "🕐 $eta",
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
             }
 
-            AppCard (
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Progress Steps
+            AppCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
+                    .padding(horizontal = 16.dp)
             ) {
-                Column(
-                    modifier = Modifier.padding(18.dp)
-                ) {
-
-                    Row(
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text(
-                                "Arriving in ${state.eta}",
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-
-                            Text(
-                                "Delivery partner is on the way"
-                            )
-                        }
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.Timer, null)
-
-                            Spacer(modifier = Modifier.width(6.dp))
-
-                            Text("12:45 PM")
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(18.dp))
-
-                    HorizontalDivider()
-
-                    Spacer(modifier = Modifier.height(18.dp))
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(60.dp)
-                                .background(
-                                    MaterialTheme.colorScheme.primaryContainer,
-                                    CircleShape
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(Icons.Default.DeliveryDining, null)
-                        }
-
-                        Spacer(modifier = Modifier.width(14.dp))
-
-                        Column(
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(
-                                state.deliveryPartner,
-                                style = MaterialTheme.typography.titleMedium
-                            )
-
-                            Row {
-                                Icon(
-                                    Icons.Default.Star,
-                                    null,
-                                    tint = MaterialTheme.colorScheme.secondary
-                                )
-
-                                Spacer(modifier = Modifier.width(4.dp))
-
-                                Text("${state.rating} Rating")
-                            }
-                        }
-
-                        IconButton(onClick = {}) {
-                            Icon(Icons.Default.Call, null)
-                        }
-
-                        IconButton(onClick = {}) {
-                            Icon(Icons.Default.Chat, null)
-                        }
-                    }
+                Column(modifier = Modifier.padding(18.dp)) {
+                    Text(
+                        "Order Status",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
 
                     Spacer(modifier = Modifier.height(20.dp))
 
-                    Text(
-                        "Delivery Progress",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        ProgressStep(
-                            "Placed",
-                            true
-                        )
-
-                        ProgressStep(
-                            "Packed",
-                            true
-                        )
-
-                        ProgressStep(
-                            "Delivery",
-                            true
-                        )
+                        TrackStep(icon = "🛒", label = "Placed", done = true)
+                        StepLine(done = true)
+                        TrackStep(icon = "📦", label = "Packed", done = true)
+                        StepLine(done = state.currentStep >= 3)
+                        TrackStep(icon = "🛵", label = "On Way", done = state.currentStep >= 2)
+                        StepLine(done = state.eta == "Arriving!")
+                        TrackStep(icon = "✅", label = "Delivered", done = state.eta == "Arriving!")
                     }
                 }
             }
 
-            AppCard (
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Delivery Partner
+            AppCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(56.dp)
+                            .background(
+                                MaterialTheme.colorScheme.primaryContainer,
+                                CircleShape
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("🛵", style = MaterialTheme.typography.headlineSmall)
+                    }
 
+                    Spacer(modifier = Modifier.width(14.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            state.deliveryPartner,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                Icons.Default.Star,
+                                null,
+                                tint = Color(0xFFFFB800),
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                "${state.rating} Rating",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    FilledTonalIconButton(onClick = {}) {
+                        Icon(Icons.Default.Call, null)
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    FilledTonalIconButton(onClick = {}) {
+                        Icon(Icons.Default.Chat, null)
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Order Summary
+            AppCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp),
@@ -254,67 +258,70 @@ fun OrderTrackingScreen(
                             .background(
                                 MaterialTheme.colorScheme.surfaceVariant,
                                 RoundedCornerShape(14.dp)
-                            )
-                    )
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("🛍️")
+                    }
 
                     Spacer(modifier = Modifier.width(12.dp))
 
-                    Column(
-                        modifier = Modifier.weight(1f)
-                    ) {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "Order #${state.orderId}"
+                            "Order #${state.orderId}",
+                            fontWeight = FontWeight.SemiBold
                         )
-
                         Text(
                             "${state.itemCount} Items • ${state.total}",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall
                         )
                     }
 
                     Icon(Icons.Default.ReceiptLong, null)
                 }
             }
+
+            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 }
 
 @Composable
-fun ProgressStep(
-    title: String,
-    completed: Boolean
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+fun TrackStep(icon: String, label: String, done: Boolean) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
-                .size(44.dp)
+                .size(48.dp)
                 .background(
-                    if (completed)
-                        MaterialTheme.colorScheme.primary
-                    else
-                        MaterialTheme.colorScheme.surfaceVariant,
+                    if (done) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.surfaceVariant,
                     CircleShape
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                if (completed)
-                    Icons.Default.Check
-                else
-                    Icons.Default.DeliveryDining,
-                contentDescription = null,
-                tint =
-                    if (completed)
-                        MaterialTheme.colorScheme.onPrimary
-                    else
-                        MaterialTheme.colorScheme.onSurface
-            )
+            Text(icon, style = MaterialTheme.typography.titleMedium)
         }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(title)
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (done) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
+}
+
+@Composable
+fun StepLine(done: Boolean) {
+    Box(
+        modifier = Modifier
+            .width(32.dp)
+            .height(3.dp)
+            .clip(RoundedCornerShape(2.dp))
+            .background(
+                if (done) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.surfaceVariant
+            )
+    )
 }

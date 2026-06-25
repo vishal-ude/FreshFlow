@@ -12,26 +12,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.example.freshflow.features.home.presentation.components.PremiumHomeHeader
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.example.freshflow.features.wishlist.presentation.components.WishlistRepository
 import com.example.freshflow.core.components.ShimmerProductCard
 import com.example.freshflow.core.navigation.Routes
 import com.example.freshflow.features.home.presentation.components.*
-import com.example.freshflow.features.product.data.FakeProducts // बॅकअप किंवा कॅटेगरी लिस्टसाठी ठेवलं आहे
 import androidx.compose.runtime.collectAsState
 import com.example.freshflow.features.cart.presentation.CartRepository
 import com.example.freshflow.features.location.data.LocationPreferences
-import com.example.freshflow.features.location.presentation.getAddressFromLocation
-import com.example.freshflow.features.location.presentation.LocationHelper
-
+import com.example.freshflow.features.product.data.Product
+import kotlin.collections.take
 
 
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun HomeScreen(
     navController: NavController,
-    viewModel: HomeViewModel = viewModel()
+    viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
     val context = LocalContext.current
@@ -165,7 +163,7 @@ fun HomeScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            // Weight(1f) मुळे दोन्ही कार्ड्स स्क्रीनवर अर्धे-अर्धे व्यवस्थित सेट होतील
+
                             Box(modifier = Modifier.weight(1f)) { ShimmerProductCard() }
                             Box(modifier = Modifier.weight(1f)) { ShimmerProductCard() }
                         }
@@ -212,35 +210,35 @@ fun HomeScreen(
                         }
                     )
 
-                    FakeProducts.getCategories()
-                        .forEach { category ->
+                    val categories =
+                        state.products
+                            .map { it.category }
+                            .distinct()
 
-                            CategoryProductsSection(
-                                title = category,
+                    categories.forEach { category ->
 
-                                products = state.products.filter {
-                                    it.category.equals(
-                                        category,
-                                        ignoreCase = true
-                                    )
-                                },
+                        CategoryProductsSection(
+                            title = category,
+                            products = state.products.filter {
+                                it.category.equals(
+                                    category,
+                                    ignoreCase = true
+                                )
+                            },
+                            onProductClick = { product ->
+                                navController.currentBackStackEntry
+                                    ?.savedStateHandle
+                                    ?.set("product", product)
 
-                                onProductClick = { product ->
-
-                                    navController.currentBackStackEntry
-                                        ?.savedStateHandle
-                                        ?.set("product", product)
-
-                                    navController.navigate(
-                                        Routes.PRODUCT_DETAIL
-                                    )
-                                },
-
-                                onFavoriteClick = { product ->
-                                    viewModel.toggleFavorite(product.id)
-                                }
-                            )
-                        }
+                                navController.navigate(
+                                    Routes.PRODUCT_DETAIL
+                                )
+                            },
+                            onFavoriteClick = { product ->
+                                viewModel.toggleFavorite(product.id)
+                            }
+                        )
+                    }
 
                 } else {
 
