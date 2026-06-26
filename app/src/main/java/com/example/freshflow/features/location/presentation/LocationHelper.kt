@@ -25,7 +25,7 @@ class LocationHelper(private val context: Context) {
         onError: () -> Unit = {}
     ) {
         if (!isGpsEnabled()) {
-            println("❌ GPS बंद आहे")
+            println("❌ GPS OFF")
             onError()
             return
         }

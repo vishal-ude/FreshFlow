@@ -26,8 +26,13 @@ android {
 
         manifestPlaceholders["MAPS_API_KEY"] =
             project.findProperty("MAPS_API_KEY") ?: ""
-    }
 
+        buildConfigField(
+            "String",
+            "MAPS_API_KEY",
+            "\"${project.findProperty("MAPS_API_KEY") ?: ""}\""
+        )
+    }
 
 
     buildTypes {
@@ -61,6 +66,7 @@ android {
     buildFeatures {
 
         compose = true
+        buildConfig = true
     }
 }
 

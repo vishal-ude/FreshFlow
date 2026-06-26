@@ -70,6 +70,7 @@ fun PremiumHomeHeader(
 
             Row(
                 modifier = Modifier
+                    .weight(1f)
                     .clickable {
                         onLocationClick()
                     },
@@ -109,6 +110,8 @@ fun PremiumHomeHeader(
                     )
                 }
             }
+
+            Spacer(modifier = Modifier.width(8.dp))
 
             // RIGHT SIDE - ICONS
 

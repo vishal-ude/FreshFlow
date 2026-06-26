@@ -1,6 +1,7 @@
 package com.example.freshflow.features.location.data
 
 import android.content.Context
+import androidx.datastore.dataStore
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -25,9 +26,7 @@ class LocationPreferences(
             prefs[ADDRESS_KEY] ?: ""
         }
 
-    suspend fun saveAddress(
-        address: String
-    ) {
+    suspend fun saveAddress(address: String) {
         context.locationDataStore.edit { prefs ->
             prefs[ADDRESS_KEY] = address
         }

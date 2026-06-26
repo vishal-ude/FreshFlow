@@ -39,9 +39,6 @@ fun HomeScreen(
             android.Manifest.permission.ACCESS_FINE_LOCATION
         )
 
-    var currentAddress by remember {
-        mutableStateOf("")
-    }
 
     var selectedCategory by remember {
         mutableStateOf<String?>(null)
@@ -59,17 +56,6 @@ fun HomeScreen(
     WishlistRepository
         .wishlistProducts
         .collectAsState()
-
-    LaunchedEffect(Unit) {
-
-        prefs.addressFlow.collect { address ->
-
-            currentAddress = address
-        }
-    }
-
-
-
 
     BackHandler {
 
@@ -120,11 +106,12 @@ fun HomeScreen(
                     navController.navigate(Routes.WISHLIST)
                 },
                 wishlistCount = wishlistCount.size,
-                address = currentAddress,
 
+                address = state.userAddress,
                 onLocationClick = {
+                    viewModel.fetchCurrentLocation()
                     navController.navigate(Routes.LOCATION)
-                }
+                },
             )
 
 

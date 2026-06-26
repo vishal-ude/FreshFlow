@@ -1,5 +1,7 @@
 package com.example.freshflow.features.tracking.presentation
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -15,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -35,6 +38,8 @@ fun OrderTrackingScreen(
     viewModel: OrderTrackingViewModel =  hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
+
+    val context = LocalContext.current
 
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(state.riderLocation, 15f)
@@ -145,6 +150,24 @@ fun OrderTrackingScreen(
                         )
                     }
                 }
+
+                // Distance Badge — ETA ke neeche
+                Card(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(12.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    ),
+                    shape = RoundedCornerShape(20.dp)
+                ) {
+                    Text(
+                        text = "📍 ${state.distanceKm}",
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -169,13 +192,13 @@ fun OrderTrackingScreen(
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TrackStep(icon = "🛒", label = "Placed", done = true)
-                        StepLine(done = true)
-                        TrackStep(icon = "📦", label = "Packed", done = true)
+                        TrackStep(icon = "🛒", label = "Placed",    done = state.currentStep >= 1)
+                        StepLine(done = state.currentStep >= 2)
+                        TrackStep(icon = "📦", label = "Packed",    done = state.currentStep >= 2)
                         StepLine(done = state.currentStep >= 3)
-                        TrackStep(icon = "🛵", label = "On Way", done = state.currentStep >= 2)
-                        StepLine(done = state.eta == "Arriving!")
-                        TrackStep(icon = "✅", label = "Delivered", done = state.eta == "Arriving!")
+                        TrackStep(icon = "🛵", label = "On Way",    done = state.currentStep >= 3)
+                        StepLine(done = state.currentStep >= 4)
+                        TrackStep(icon = "✅", label = "Delivered", done = state.currentStep >= 4)
                     }
                 }
             }
@@ -228,7 +251,15 @@ fun OrderTrackingScreen(
                         }
                     }
 
-                    FilledTonalIconButton(onClick = {}) {
+                    FilledTonalIconButton(
+                        onClick = {
+                            // Phone dial karo
+                            val intent = Intent(Intent.ACTION_DIAL).apply {
+                                data = Uri.parse("tel:${state.partnerPhone}")
+                            }
+                            context.startActivity(intent)
+                        }
+                    ) {
                         Icon(Icons.Default.Call, null)
                     }
 
@@ -276,11 +307,29 @@ fun OrderTrackingScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall
                         )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                Icons.Default.LocationOn,
+                                null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                state.deliveryAddress,    // ← apni jagah yahan
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodySmall,
+                                maxLines = 2
+                            )
+                        }
                     }
 
                     Icon(Icons.Default.ReceiptLong, null)
                 }
             }
+
+
 
             Spacer(modifier = Modifier.height(20.dp))
         }

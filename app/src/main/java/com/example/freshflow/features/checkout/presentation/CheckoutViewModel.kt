@@ -120,6 +120,11 @@ class CheckoutViewModel @Inject constructor(
 
                 total_amount = totalAmount,
 
+                item_count =
+                    _uiState.value.cartItems.sumOf {
+                        it.quantity
+                    },
+
                 status = "Placed"
             )
 
